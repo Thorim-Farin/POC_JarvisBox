@@ -6,10 +6,27 @@ services:
     restart: unless-stopped
     volumes:
       - ollama_data:/root/.ollama
-    ports:
-      - "11434:11434"
+    # Port interne uniquement — les autres conteneurs y accèdent via http://ollama:11434
     networks:
       - jarvis_net
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: jarvis_ollama_init
+    depends_on:
+      - ollama
+    entrypoint: >
+      sh -c "
+        echo 'Attente démarrage Ollama...' &&
+        sleep 5 &&
+        ollama pull ${OLLAMA_MODEL:-mistral} &&
+        echo 'Modèle prêt.'
+      "
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    networks:
+      - jarvis_net
+    restart: "no"
 
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
@@ -84,9 +101,29 @@ services:
 
 volumes:
   ollama_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/ollama
   webui_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/webui
   nextcloud_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/nextcloud
   wireguard_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data/wireguard
 
 networks:
   jarvis_net:
