@@ -3,15 +3,19 @@
 Stack IA locale souveraine pour professions libérales et PME.  
 Un seul `docker compose up` pour tout lancer.
 
-## Ce que ça inclut
+## Accès aux services
 
-| Service | URL | Rôle |
-|---|---|---|
-| Open WebUI | http://localhost:3000 | Interface de chat IA |
-| Nextcloud | http://localhost:8080 | Stockage de fichiers souverain |
-| Flask API | http://localhost:5000 | API de chat custom |
-| Ollama | interne | Moteur LLM local (Mistral) |
-| WireGuard | port 51820/udp | VPN accès distant |
+Une fois la stack lancée, ouvrir ces adresses dans un navigateur :
+
+| Service | Adresse locale | Adresse réseau local (WiFi) | Rôle |
+|---|---|---|---|
+| Open WebUI | http://localhost:3000 | http://192.168.1.34:3000 | Interface de chat IA |
+| Nextcloud | http://localhost:8080 | http://192.168.1.34:8080 | Stockage de fichiers |
+| Flask API | http://localhost:5000 | http://192.168.1.34:5000 | API de chat custom |
+| Ollama | interne uniquement | — | Moteur LLM (Mistral) |
+| WireGuard | — | port 51820/udp | VPN accès distant |
+
+> L'adresse réseau local (192.168.1.34) permet d'accéder aux services depuis un téléphone ou un autre PC sur le même WiFi. Remplacer par l'IP de votre machine si différente.
 
 ---
 
@@ -84,11 +88,18 @@ Pour sauvegarder : copier le dossier `data/` sur un disque externe.
 ## Commandes utiles
 
 ```bash
-# Lancer en arrière-plan
+# Lancer la stack (arrière-plan)
 docker compose up -d
 
-# Voir les logs
-docker compose logs -f
+# Lancer et voir les logs en direct
+docker compose up
+
+# Vérifier que tous les conteneurs tournent
+docker ps
+
+# Voir les logs d'un service
+docker compose logs -f flask-api
+docker compose logs -f ollama
 
 # Arrêter
 docker compose down
@@ -96,6 +107,8 @@ docker compose down
 # Mettre à jour les images
 docker compose pull && docker compose up -d
 ```
+
+> Après un redémarrage du PC, relancer `docker compose up -d` dans le dossier du projet.
 
 ---
 
