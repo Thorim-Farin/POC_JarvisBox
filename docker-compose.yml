@@ -69,7 +69,7 @@ services:
       - PGID=1000
       - TZ=Europe/Paris
       - SERVERURL=${WIREGUARD_SERVERURL:-auto}
-      - SERVERPORT=51820
+      - SERVERPORT=${WIREGUARD_SERVERPORT:-51820}
       - PEERS=${WIREGUARD_PEERS:-1}
       - PEERDNS=auto
     volumes:
@@ -101,29 +101,9 @@ services:
 
 volumes:
   ollama_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./data/ollama
   webui_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./data/webui
   nextcloud_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./data/nextcloud
   wireguard_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ./data/wireguard
 
 networks:
   jarvis_net:
