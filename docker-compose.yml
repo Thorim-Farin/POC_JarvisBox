@@ -1,9 +1,18 @@
 services:
 
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:rocm
     container_name: jarvis_ollama
     restart: unless-stopped
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - video
+      - "992"
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=10.3.0
+      - ROCR_VISIBLE_DEVICES=0
     volumes:
       - ollama_data:/root/.ollama
     networks:
@@ -50,6 +59,17 @@ services:
       - nextcloud_data:/nextcloud:ro
       - ingestion_data:/data
       - st_cache:/root/.cache
+    networks:
+      - jarvis_net
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: jarvis_searxng
+    restart: unless-stopped
+    volumes:
+      - ./searxng:/etc/searxng
+    ports:
+      - "8888:8080"
     networks:
       - jarvis_net
 
@@ -119,6 +139,7 @@ services:
     environment:
       - OLLAMA_URL=http://ollama:11434
       - CHROMADB_HOST=chromadb
+      - SEARXNG_URL=http://searxng:8080
     volumes:
       - ./templates:/app/templates
       - ./memory:/app/memory

@@ -15,11 +15,26 @@ app = Flask(__name__)
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
 CHROMADB_HOST = os.getenv("CHROMADB_HOST", "chromadb")
+SEARXNG_URL = os.getenv("SEARXNG_URL", "http://searxng:8080")
 DEFAULT_USER = os.getenv("DEFAULT_USER", "default")
 
 ef = embedding_functions.SentenceTransformerEmbeddingFunction(
     model_name="paraphrase-multilingual-MiniLM-L12-v2"
 )
+
+
+def search_web(query, n_results=3):
+    try:
+        resp = requests.get(
+            f"{SEARXNG_URL}/search",
+            params={"q": query, "format": "json", "language": "fr"},
+            timeout=10,
+        )
+        results = resp.json().get("results", [])[:n_results]
+        return [f"{r['title']} : {r.get('content', '')}" for r in results]
+    except Exception as e:
+        print(f"Erreur SearXNG : {e}")
+        return []
 
 
 def get_collection():
@@ -59,6 +74,13 @@ def build_system_prompt(user_message, username):
             f"\n\nContexte extrait des documents de l'utilisateur "
             f"(utilise ces informations en priorité) :\n{context}"
         )
+
+    # Recherche web si peu de résultats dans les documents
+    if len(docs) < 2:
+        web_results = search_web(user_message)
+        if web_results:
+            web_context = "\n\n".join(web_results)
+            system_prompt += f"\n\nRésultats de recherche web :\n{web_context}"
 
     contradictions = {k: v for k, v in memory.items() if "[À VÉRIFIER]" in v}
     if contradictions:

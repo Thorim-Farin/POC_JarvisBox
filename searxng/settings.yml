@@ -1,0 +1,21 @@
+use_default_settings:
+  engines:
+    keep_only:
+      - google
+      - duckduckgo
+      - bing
+      - wikipedia
+
+server:
+  secret_key: "341702dc2b96a3aff85ec12c6c8414e9ca608a35c1e0a6b093f524e27101f2c7"
+  limiter: false
+  image_proxy: false
+  port: 8080
+  bind_address: "0.0.0.0"
+
+ui:
+  static_use_hash: true
+
+search:
+  safe_search: 0
+  default_lang: "fr"
