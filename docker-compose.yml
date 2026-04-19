@@ -6,7 +6,6 @@ services:
     restart: unless-stopped
     volumes:
       - ollama_data:/root/.ollama
-    # Port interne uniquement — les autres conteneurs y accèdent via http://ollama:11434
     networks:
       - jarvis_net
 
@@ -27,6 +26,32 @@ services:
     networks:
       - jarvis_net
     restart: "no"
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: jarvis_chromadb
+    restart: unless-stopped
+    volumes:
+      - chromadb_data:/chroma/chroma
+    networks:
+      - jarvis_net
+
+  ingestion:
+    build: ./rag
+    container_name: jarvis_ingestion
+    restart: unless-stopped
+    depends_on:
+      - chromadb
+      - nextcloud
+    environment:
+      - NEXTCLOUD_USER=${NEXTCLOUD_ADMIN_USER:-admin}
+      - CHROMADB_HOST=chromadb
+    volumes:
+      - nextcloud_data:/nextcloud:ro
+      - ingestion_data:/data
+      - st_cache:/root/.cache
+    networks:
+      - jarvis_net
 
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
@@ -88,12 +113,15 @@ services:
     restart: unless-stopped
     depends_on:
       - ollama
+      - chromadb
     env_file:
       - .env
     environment:
       - OLLAMA_URL=http://ollama:11434
+      - CHROMADB_HOST=chromadb
     volumes:
       - ./templates:/app/templates
+      - st_cache:/root/.cache
     ports:
       - "5000:5000"
     networks:
@@ -104,6 +132,9 @@ volumes:
   webui_data:
   nextcloud_data:
   wireguard_data:
+  chromadb_data:
+  ingestion_data:
+  st_cache:
 
 networks:
   jarvis_net:
