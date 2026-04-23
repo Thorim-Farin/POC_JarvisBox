@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat avec IA Locale</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f4f4f4; color: #333; }
+        .container { max-width: 600px; margin: auto; background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        textarea { width: 95%; padding: 10px; margin-bottom: 10px; border-radius: 4px; border: 1px solid #ddd; font-size: 16px;}
+        button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;}
+        button:hover { background-color: #0056b3; }
+        .response { margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 4px; white-space: pre-wrap; } /* white-space: pre-wrap pour conserver les sauts de ligne */
+        .loader { display: none; margin: 10px auto; border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Discutez avec le modèle local</h2>
+        <textarea id="userInput" rows="4" placeholder="Entrez votre message ici..."></textarea>
+        <button onclick="sendMessage()">Envoyer</button>
+        <div class="loader" id="loader"></div>
+        <div id="responseArea" class="response" style="display:none;"></div>
+    </div>
+
+    <script>
+        async function sendMessage() {
+            const userInput = document.getElementById('userInput').value;
+            const responseArea = document.getElementById('responseArea');
+            const loader = document.getElementById('loader');
+
+            if (!userInput.trim()) {
+                responseArea.style.display = 'block';
+                responseArea.textContent = 'Veuillez entrer un message.';
+                return;
+            }
+
+            responseArea.style.display = 'none'; // Cacher l'ancienne réponse
+            loader.style.display = 'block'; // Afficher le loader
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: userInput }),
+                });
+
+                loader.style.display = 'none'; // Cacher le loader
+                responseArea.style.display = 'block'; // Afficher la zone de réponse
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ response: `Erreur HTTP ${response.status}` }));
+                    responseArea.textContent = 'Erreur: ' + (errorData.error || errorData.response || 'Une erreur inconnue est survenue.');
+                    return;
+                }
+
+                const data = await response.json();
+                responseArea.textContent = data.response;
+
+            } catch (error) {
+                loader.style.display = 'none';
+                responseArea.style.display = 'block';
+                responseArea.textContent = 'Erreur de connexion ou de traitement de la requête: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
